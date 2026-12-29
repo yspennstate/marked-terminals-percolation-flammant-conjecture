@@ -1,0 +1,794 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Marked terminals in percolation and a conjecture of Flammant},pdfauthor={Yitzchak Shmalo}}
+
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\Alph{maintheorem}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{question}[theorem]{Question}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\conn}{\leftrightarrow}
+\newcommand{\Rep}{\mathcal K}
+\newcommand{\cS}{\mathcal S}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2.5em}
+
+\title[Marked terminals in percolation]{Marked terminals in percolation and a conjecture of Flammant}
+
+\author{Yitzchak Shmalo}
+\date{29 December 2026}
+\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership). \textit{E-mail}: \texttt{yitzchak.shmalo@mail.huji.ac.il}}
+
+\makeatletter
+\def\@settitle{\begin{center}\baselineskip17\p@\relax\bfseries\Large\@title\end{center}}
+\def\section{\@startsection{section}{1}\z@{.7\linespacing\@plus\linespacing}{.5\linespacing}{\normalfont\large\bfseries\centering}}
+\makeatother
+\begin{document}
+
+\subjclass[2020]{60K35, 82B43, 60C05, 05C40}
+\keywords{Bernoulli percolation, finite graph, increasing event, conditional connectivity, edge deletion, anti-isolation lemma}
+
+\begin{abstract}
+Flammant conjectured the following for Bernoulli percolation on finite graphs. If every vertex $b$ of a set $B$ carries an increasing event of probability at least $1-\varepsilon$, then a cluster of the origin that meets $B$ contains a vertex of $B$ whose event occurs, with conditional probability tending to $1$ as $\varepsilon\to0$, uniformly in the graph. We prove this for several classes of events on arbitrary graphs. The conditional failure probability is at most $\sqrt\varepsilon$ if each event asks that a given set contains an open edge, and at most $2\varepsilon-\varepsilon^2$ if it asks that a given set is open. For fixed $m$ it is at most $4\exp(-a_m(\log1/\varepsilon)^{1/m})$, where $a_m>0$, if each occurrence is certified by at most $m$ open edges, and $O(\varepsilon)$ if each event depends on at most $m$ edges. General increasing events are treated on graphs of bounded cycle rank. The general conjecture remains open.
+\end{abstract}
+
+\maketitle
+\markboth{MARKED TERMINALS IN PERCOLATION}{MARKED TERMINALS IN PERCOLATION}
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The conjecture}
+
+Let $G=(V,E)$ be a finite graph without loops, in which parallel edges are allowed. Fix a vertex $o$, the \emph{origin}, and a nonempty set $B\subseteq V$, whose elements we call \emph{terminals}. Each edge $e$ is open with probability $p_e\in(0,1)$ and closed with probability $q_e=1-p_e$, independently. A configuration $\omega$ is identified with its set of open edges, so $\omega\subseteq E$. We write $o\conn b$ if an open path joins $o$ to $b$; in this case the terminal $b$ is \emph{reached}. The event that at least one terminal is reached is
+\[
+H=\{o\conn B\}=\bigcup_{b\in B}\{o\conn b\}.
+\]
+We assume that some terminal lies in the component of $o$ in $G$, so that $\PP(H)>0$. The probability space may carry randomness besides $\omega$.
+
+Every terminal $b$ carries an event $A_b$, its \emph{mark}. If $A_b$ occurs we say that the mark of $b$ \emph{succeeds}, and otherwise that it \emph{fails}. The \emph{failure score} of $b$ is the function
+\[
+d_b(\omega)=\PP(A_b^c\mid\omega).
+\]
+We assume that every mark is \emph{increasing}, which means that $d_b$ is nonincreasing in $\omega$. A mark is \emph{deterministic} if $d_b$ takes only the values $0$ and $1$; then $A_b$ is an increasing set of configurations. Throughout, $0<\eps<1$ and
+\begin{equation}\label{eq:budget}
+\PP(A_b)\ge1-\eps\qquad\text{for every }b\in B .
+\end{equation}
+The \emph{loss} is the conditional probability
+\begin{equation}\label{eq:loss}
+\delta=\PP\bigl(A_b\text{ fails for every reached terminal }b\bigm|H\bigr).
+\end{equation}
+
+\begin{conjecture}[Flammant {\cite[Conjecture~2.2]{Fla26}}]\label{conj:main}
+Suppose that all $p_e$ are equal. Then $\delta\le\psi(\eps)$ for a function $\psi$ with $\psi(\eps)\to0$ as $\eps\to0$ that does not depend on $G$, $o$, $B$, the marks or the common value of the $p_e$.
+\end{conjecture}
+
+The motivation is the problem whether critical percolation on $\mathbb Z^d$ has an infinite cluster. Kozma and Nitzan \cite{KN24} reduced the absence of such a cluster to inequalities for finite graphs, and Flammant \cite[Theorem~2.4]{Fla26} deduced it from Conjecture~\ref{conj:main} and their work. For the marks $A_b=\{b\conn z\}$ with a fixed vertex $z$, the mark of a reached terminal succeeds if and only if $o\conn z$. So for these marks, with $\eps=\max_b\PP(A_b^c)$, the bound $\delta\le\eps$ is the inequality
+\begin{equation}\label{eq:joint}
+\PP(o\conn B,\ o\conn z)\ge\PP(o\conn B)\,\min_{b\in B}\PP(b\conn z).
+\end{equation}
+Conjecture~1 of \cite{KN24} is the weaker inequality without the event $o\conn B$ on the left. Their Conjecture~3 is weaker again: $\PP(o\conn z)$ is close to $1$ if $\PP(o\conn B)$ and all $\PP(b\conn z)$ are close to $1$, uniformly in the graph and in $B$. By \cite[Theorem~6]{KN24}, Conjecture~3 implies that critical percolation on $\mathbb Z^d$ has no infinite cluster, for every $d\ge2$.
+
+Several recent works concern these inequalities. The repository \cite{Leder} contains a formalization in Lean~4. Its description states that the additive inequality
+\[
+\PP(o\conn z)\ge\PP(o\conn B)-t\qquad\text{if }\PP(b\conn z)\ge1-t\text{ for all }b\in B
+\]
+is proved there, that it implies Conjecture~3, and that the formalization contains the reduction of \cite{KN24} and so a formal proof that critical bond percolation on $\mathbb Z^d$ has no infinite cluster, for every $d\ge2$. The description also states that Conjecture~1 of \cite{KN24} is not proved there in general. The manuscript \cite{AIBR26}, dated 5~September 2026 and accompanied by a Lean~4 development, claims proofs of Conjectures 1--4 and~6 of \cite{KN24} and of \eqref{eq:joint}. The preprint \cite{Cubic26}, which is posted in a repository, states \eqref{eq:joint} for independent hyperedges as its Proposition~2.1, and claims that critical bond percolation and critical site percolation on $\mathbb Z^3$ have no infinite cluster. It remarks that \eqref{eq:joint} for bonds already follows from an inequality in the guide to \cite{Leder}. The preprints \cite{BR26} and \cite{Gou26} are expositions. Theorem~1 of \cite{BR26} is an inequality for nondecreasing functions of the cluster of $o$, from which \eqref{eq:joint} is derived there, and \cite{Gou26} presents the proof of \eqref{eq:joint} given in \cite{Cubic26}. The preprint \cite{Jor26} gives a proof by an exploration process, and \cite{JLS26} extends the inequality to the random-cluster model with $q\ge1$. The proofs below do not use these works. Conjecture~\ref{conj:main} concerns arbitrary increasing marks, and it is open.
+
+\subsection{Known results}
+
+Flammant \cite[Theorem~2.3]{Fla26} proved $\delta\le2\sqrt\eps$ when $G$ is planar and $o$ and $B$ lie on the boundary of the outer face. Badalov \cite{Bad26} found the exact worst case under these assumptions. It is the solution $\delta$ of $\delta+(1-\delta)\log(1-\delta)=\eps$, which is asymptotic to $\sqrt{2\eps}$, and it is approached by critical binary trees. So no bound better than of order $\sqrt\eps$ can hold in general. Flammant \cite[Proposition~2.5]{Fla26} also showed that the statement is false if the events $\{o\conn b\}$ are replaced by arbitrary increasing events. A proof must therefore use the geometry of connections. The author's earlier paper \cite{Shm26} proved two bounds for arbitrary marks and restricted connections. The loss is at most $2\eps(8n(1+\log(1/\eps)))^n$ if every simple path from $o$ to its first terminal has at most $n$ edges. It is of order at most $\eps\log(1/\eps)$ if the events $\{o\conn b\}$ are independent. These proofs use only the lengths of the paths or the independence. They give nothing for general graphs with long connections that share edges, not even for the simplest marks.
+
+Here we do the opposite for most of the paper. The graph and the connections are arbitrary, and the marks are restricted. The new ingredient is the inequality \eqref{eq:kraft-intro} below for edge deletions of different sizes. The marks may look at edges anywhere in the graph, and there is no bound on the number of terminals.
+
+\subsection{Results}\label{ssec:results}
+
+For $b\in B$ let $F_b\subseteq E$ be a nonempty set, the \emph{marked edges} of $b$. These sets are arbitrary and may overlap.
+
+\begin{maintheorem}[one open edge]\label{thm:A}
+Suppose that $A_b$ is the event that at least one edge of $F_b$ is open, for every $b\in B$, and that \eqref{eq:budget} holds.
+\begin{enumerate}
+\item[(i)] We have
+\begin{equation}\label{eq:A}
+\delta\le\max_{b\in B}\ \prod_{e\in F_b}\frac{2q_e}{1+q_e}\le\sqrt\eps .
+\end{equation}
+\item[(ii)] Let $a>1-1/\mathrm e=0.632\dots$ and $C>0$. There are a finite tree, a common edge probability and marks of this kind for which \eqref{eq:budget} holds with an arbitrarily small $\eps$ and $\delta>C\eps^a$.
+\end{enumerate}
+\end{maintheorem}
+
+\begin{maintheorem}[all edges open]\label{thm:B}
+Suppose that $A_b$ is the event that all edges of $F_b$ are open, for every $b\in B$, and that \eqref{eq:budget} holds. Then
+\begin{equation}\label{eq:B}
+\delta\le2\eps-\eps^2 .
+\end{equation}
+The coefficient $2$ cannot be replaced by a smaller number.
+\end{maintheorem}
+
+In words, suppose that each terminal asks for its own set of open edges, and that each request is fulfilled with probability at least $0.99$. Theorem~\ref{thm:B} says that, if some terminal is reached, then with conditional probability at least $0.98$ the request of some reached terminal is fulfilled. This holds for every finite graph.
+
+In both theorems the sets $F_b$ can have any size. The next theorem concerns marks whose success can be certified by few edges. A \emph{certificate} of a deterministic mark $A_b$ is a set $C\subseteq E$ such that $A_b$ occurs whenever all edges of $C$ are open. We say that $A_b$ has \emph{width} at most $m$ if in every configuration in which $A_b$ occurs there is a certificate of $A_b$ with at most $m$ edges, all of which are open. The number of certificates is not restricted. In Theorem~\ref{thm:A} the width is $1$.
+
+\begin{maintheorem}[small certificates]\label{thm:C}
+Let $m\ge1$ and suppose that \eqref{eq:budget} holds.
+\begin{enumerate}
+\item[(i)] If all marks are deterministic and of width at most $m$, then
+\begin{equation}\label{eq:C}
+\delta\le4\exp\Bigl(-a_m\bigl(\log\tfrac1\eps\bigr)^{1/m}\Bigr),\qquad a_m=\frac{\log2}{8m\,3^m(\log4)^{1/m}} .
+\end{equation}
+\item[(ii)] Suppose that for every $b$ there are $m$ nonempty sets of edges such that $A_b$ is the event that each of these sets contains an open edge. Then
+\[
+\delta\le4\,\eps^{a'_m},\qquad a'_m=\frac{\log2}{8\cdot3^m\log(4m)} .
+\]
+\end{enumerate}
+\end{maintheorem}
+
+The marks in the last main result on arbitrary graphs can use randomness besides $\omega$, with any dependence between different terminals.
+
+\begin{maintheorem}[dependence on few edges]\label{thm:D}
+Let $m\ge1$, and suppose that \eqref{eq:budget} holds and that for every $b\in B$ the failure score $d_b(\omega)$ depends only on the states of at most $m$ edges.
+\begin{enumerate}
+\item[(i)] If $m=1$, then
+\begin{equation}\label{eq:D1}
+\delta\le\frac{2\eps}{1+\eps},
+\end{equation}
+and for every $\eps\in(0,1)$ there is an example with equality.
+\item[(ii)] We have $\delta\le(m+1)(2+\sqrt3)^m\,\eps$, and $\delta\le(2+\sqrt3)^m\,\eps$ if all $p_e$ are equal.
+\item[(iii)] Let $C<2^m$. There are a finite tree, a common edge probability and deterministic marks that depend on $m$ edges each, for which \eqref{eq:budget} holds with an arbitrarily small $\eps$ and $\delta>C\eps$.
+\end{enumerate}
+\end{maintheorem}
+
+So the loss is linear in $\eps$ for fixed $m$, and the best constant grows exponentially in $m$. By (ii), marks that depend on $m=o(\log(1/\eps))$ edges satisfy the conclusion of Conjecture~\ref{conj:main}.
+
+In the last theorem the marks are arbitrary and the graph is restricted. The \emph{cycle rank} of a connected graph with vertex set $V'$ and edge set $E'$ is $|E'|-|V'|+1$.
+
+\begin{maintheorem}[bounded cycle rank]\label{thm:E}
+Suppose that the component of $o$ in $G$ has cycle rank $r$ and that \eqref{eq:budget} holds. Put $N_r=1$ if $r\le1$ and $N_r=6r-2$ if $r\ge2$. Then
+\[
+\delta\le2N_r\sqrt\eps .
+\]
+\end{maintheorem}
+
+The positions of the origin and of the terminals are arbitrary. Theorem~\ref{thm:E} is deduced from Flammant's theorem on planar graphs. If the theorem of Badalov \cite{Bad26} is used in its place, the factor $2\sqrt\eps$ can be replaced by the function of order $\sqrt{2\eps}$ described above; see the remarks after Theorem~\ref{thm:planar}. For fixed $r$ the exponent $\frac12$ is optimal, by the trees in \cite{Bad26}.
+
+Table~\ref{tab:map} lists the results and the places of the proofs.
+
+\begin{table}[ht]
+\caption{Bounds for the loss $\delta$. In all rows except the last the graph is arbitrary.}\label{tab:map}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.37\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}@{}}
+\toprule
+marks & bound for $\delta$ & proof\\
+\midrule
+one edge of $F_b$ is open & $\sqrt\eps$ & Section~\ref{sec:disj}; uses Lemma~\ref{lem:kraft}\\
+all edges of $F_b$ are open & $2\eps-\eps^2$ & Section~\ref{sec:conj}; uses Corollary~\ref{cor:rep}\\
+some of $m$ given sets is open & $2\eps^{1/m}-\eps^{2/m}$ & Corollary~\ref{cor:dnf}\\
+width at most $m$ & $4\exp(-a_m(\log\frac1\eps)^{1/m})$ & Section~\ref{sec:cert}; uses Corollary~\ref{cor:rep}\\
+each of $m$ given sets has an open edge & $4\eps^{a'_m}$ & Section~\ref{sec:cert}\\
+score depends on one edge & $2\eps/(1+\eps)$, optimal & Section~\ref{ssec:one}; uses Lemma~\ref{lem:kraft}\\
+score depends on $m$ edges & $(m+1)(2+\sqrt3)^m\eps$ & Section~\ref{ssec:many}; uses Corollary~\ref{cor:rep}\\
+arbitrary, cycle rank $r$ & $2N_r\sqrt\eps$ & Section~\ref{sec:rank}; uses \cite[Theorem~2.3]{Fla26}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The method}\label{ssec:method}
+
+The planar proof in \cite{Fla26} explores the cluster of $o$ in a fixed order and uses the last terminal that is found. In a general graph no order with the required monotonicity is known \cite[Section~4]{Fla26}. A union bound over the terminals does not help either, because their number is not bounded.
+
+We compare configurations directly. Suppose that the marks are deterministic. A configuration in $H$ is \emph{bad} if the marks of all reached terminals fail, and \emph{good} otherwise. Choose a reached terminal $b$ in a bad configuration $\omega$ and open a set $K$ of closed edges such that $A_b$ occurs in $\eta=\omega\cup K$. Then $\eta$ is good, and
+\begin{equation}\label{eq:ratio}
+\PP(\omega)=\PP(\eta)\prod_{e\in K}\frac{q_e}{p_e} .
+\end{equation}
+Hence $\PP(\omega)$ is small compared with $\PP(\eta)$ if the $q_e$ are small, and there are many choices of $K$ if they are not. The question is how many pairs $(\omega,K)$ lead to the same $\eta$. In the situation of Theorem~\ref{thm:A}, let $K_1,\dots,K_n$ be the sets that occur for one $\eta$ and let $b_i$ be the terminal chosen in $\eta\setminus K_i$. We show that $b_j$ is reached in $\eta\setminus K_i$ only for $j=i$. This is a strong restriction. The \emph{anti-isolation lemma}, which is due to Marx (see \cite{PW18}), bounds the number of vertices that can be isolated from each other in this way by deleting at most $j$ edges. The optimal bound $2^j$ was proved by Hoppenworth, Saranurak and Wang \cite[Lemma~2.3]{HSW25}, who use ideas of Baswana, Choudhary and Roditty \cite{BCR18}. We need a version for deletions of different sizes, namely
+\begin{equation}\label{eq:kraft-intro}
+\sum_{i=1}^n2^{-|K_i|}\le1 .
+\end{equation}
+This is Lemma~\ref{lem:kraft}. It is proved with the sequence of cuts of \cite{HSW25}, and the new point is to count edges with multiplicity. Inequality \eqref{eq:kraft-intro} says that all insertions together, with weight $2^{-|K|}$, cost no more than one. Since $1+p_e/(2q_e)\ge q_e^{-1/2}$, the total weight of the insertions at a bad configuration is at least $\eps^{-1/2}-1$, and this gives $\sqrt\eps$.
+
+For the other theorems we use the following consequence of the lemma. For every set $A$ of vertices there is a subset $R$ of at most $2^j$ vertices that represents $A$: after any deletion of at most $j$ edges, $o$ is still connected to $R$ if it is still connected to $A$. If $K$ is chosen to be minimal, it must be contained in a small set of edges attached to one of the representatives, and this bounds the number of possible $K$. For Theorem~\ref{thm:C} we colour the edges at random and open edges until one terminal has certificates in $s$ different colours. The number of ways to do this is large, and it is compared with the number of preimages.
+
+\subsection{Organization}
+
+Section~\ref{sec:tools} contains the weighted anti-isolation lemma, the representatives and a reduction from different edge probabilities to a common one. Theorem~\ref{thm:A} is proved in Section~\ref{sec:disj}, Theorem~\ref{thm:B} in Section~\ref{sec:conj}, Theorem~\ref{thm:C} in Section~\ref{sec:cert}, Theorem~\ref{thm:D} in Section~\ref{sec:few} and Theorem~\ref{thm:E} in Section~\ref{sec:rank}. Section~\ref{sec:open} contains open problems. The notation is collected in Appendix~\ref{sec:notation}, after the references.
+
+\section{Tools}\label{sec:tools}
+
+\subsection{Conventions}
+
+All logarithms are natural. If a failure probability is $0$, the mark succeeds almost surely, and since all configurations have positive probability, its score is identically $0$. All our bounds are increasing in $\eps$. So we may always assume that
+\begin{equation}\label{eq:epsmax}
+\eps=\max_{b\in B}\PP(A_b^c)>0 ,
+\end{equation}
+because the loss is $0$ if this maximum is $0$. For a configuration $\omega$ and a set $K$ of edges, $\omega\cup K$ and $\omega\setminus K$ are the configurations obtained by opening and by closing the edges of $K$. Given $\omega$, all reached marks fail with conditional probability at most the failure score of any one reached terminal.
+
+We use Harris's inequality \cite{Har60}: if $f$ and $g$ are nondecreasing functions of independent variables with values $0$ and $1$, then $\EE fg\ge\EE f\,\EE g$. It follows that $\EE fg\ge\EE f\,\EE g$ if both functions are nonincreasing, and that $\PP(D_1\cap\dots\cap D_n)\ge\prod_i\PP(D_i)$ for decreasing events $D_i$.
+
+We assumed that $0<p_e<1$. For a fixed graph and fixed failure scores, $\delta$ and $\PP(A_b^c)$ are continuous functions of $(p_e)$ at every point where $\PP(H)>0$. So the upper bounds also hold when some of the $p_e$ are $0$ or $1$, as long as $\PP(H)>0$.
+
+\subsection{Isolating terminals by deletions}
+
+\begin{lemma}\label{lem:kraft}
+Let $v_1,\dots,v_n$ be distinct vertices of a finite graph $\Gamma$ with origin $o$, where $n\ge1$. Let $K_1,\dots,K_n$ be sets of edges of $\Gamma$ such that, for all $i$ and $j$, the vertex $v_j$ is connected to $o$ in $\Gamma\setminus K_i$ if and only if $i=j$. Then
+\[
+\sum_{i=1}^n2^{-|K_i|}\le1 .
+\]
+\end{lemma}
+
+\begin{proof}
+Let $\Gamma_0$ be the graph obtained from $\Gamma$ by adding a new vertex $v^*$ and one edge $v_iv^*$ for each $i$. We consider graphs $\Gamma'$ that arise from $\Gamma_0$ by adding edges with one end at $o$. Let $\cS$ be the family of all sets $S$ of vertices of $\Gamma$ with $o\in S$. For $S\in\cS$ let $\partial_{\Gamma'}S$ be the set of edges of $\Gamma'$ with exactly one end in $S$, and let $c_{\Gamma'}(S)=|\partial_{\Gamma'}S|$. Note that $v^*\notin S$. Let $\lambda(\Gamma')$ be the minimum of $c_{\Gamma'}$ over $\cS$. The function $c_{\Gamma'}$ is submodular, that is, $c_{\Gamma'}(S\cup S')+c_{\Gamma'}(S\cap S')\le c_{\Gamma'}(S)+c_{\Gamma'}(S')$. So the union of two sets at which the minimum is attained is again such a set. Let $M(\Gamma')$ be the largest set in $\cS$ at which the minimum is attained. We use two facts.
+
+\emph{Fact 1. If $\Gamma''$ arises from $\Gamma'$ by adding edges at $o$, then $M(\Gamma')\subseteq M(\Gamma'')$.} Let $S=M(\Gamma')$ and $S''=M(\Gamma'')$. For $S'\in\cS$ we have $c_{\Gamma''}(S')=c_{\Gamma'}(S')+g(S')$, where $g(S')$ is the number of added edges whose other end is not in $S'$. Since $g(S\cap S'')\ge g(S)$ and $c_{\Gamma'}(S\cap S'')\ge c_{\Gamma'}(S)$, we get $c_{\Gamma''}(S\cap S'')\ge c_{\Gamma''}(S)$. By submodularity $c_{\Gamma''}(S\cup S'')\le c_{\Gamma''}(S'')$. So the minimum of $c_{\Gamma''}$ is attained at $S\cup S''$, and $S\cup S''\subseteq S''$.
+
+\emph{Fact 2. If $\Gamma''$ arises from $\Gamma'$ by adding one edge $oy$ with $y\notin M(\Gamma')$, then $\lambda(\Gamma'')\ge\lambda(\Gamma')+1$.} A set $S'\in\cS$ with $c_{\Gamma'}(S')=\lambda(\Gamma')$ is contained in $M(\Gamma')$, so $y\notin S'$ and $c_{\Gamma''}(S')=\lambda(\Gamma')+1$. All other sets $S'$ have $c_{\Gamma'}(S')\ge\lambda(\Gamma')+1$.
+
+\emph{The sequence of cuts.} Let $\lambda=\lambda(\Gamma_0)$. The vertex $v_1$ is connected to $o$ in $\Gamma$, so $\lambda\ge1$. For $\ell\ge0$ let $M_\ell=M(\Gamma_\ell)$, and let $\Gamma_{\ell+1}$ arise from $\Gamma_\ell$ by adding an edge $oy$ for every edge $xy\in\partial_{\Gamma_\ell}M_\ell$ with $x\in M_\ell$ and $y\notin M_\ell$. We call this edge the \emph{copy} of $xy$. By Fact~1, $M_0\subseteq M_1\subseteq\cdots$. The edge $oy$ belongs to $\partial_{\Gamma_{\ell+1}}M_\ell$. Hence
+\[
+c_{\Gamma_{\ell+1}}(M_{\ell+1})\le c_{\Gamma_{\ell+1}}(M_\ell)=2c_{\Gamma_\ell}(M_\ell),
+\]
+and therefore
+\begin{equation}\label{eq:doubling}
+c_{\Gamma_\ell}(M_\ell)\le2^\ell\lambda\qquad(\ell\ge0).
+\end{equation}
+
+\emph{Small connected sets are contained in $M_\ell$.} Let $U\in\cS$ be a set that induces a connected subgraph of $\Gamma$, and let $c_{\Gamma_0}(U)\le\lambda+\ell$ with $\ell\ge0$. We claim that $U\subseteq M_\ell$. Suppose that $u\in U\setminus M_\ell$, and let $P$ be a path in $\Gamma$ from $o$ to $u$ with all vertices in $U$. For $0\le i\le\ell$ we have $u\notin M_i$. So $P$ has an edge $x_iy_i$ with $x_i\in M_i$ and $y_i\notin M_i$, and a copy $oy_i$ of it was added in the step from $\Gamma_i$ to $\Gamma_{i+1}$. Let $\Delta_0=\Gamma_0$, and let $\Delta_{i+1}$ arise from $\Delta_i$ by adding the edge $oy_i$. Then $\Gamma_i$ arises from $\Delta_i$ by adding edges at $o$, so $M(\Delta_i)\subseteq M_i$ by Fact~1, and $y_i\notin M(\Delta_i)$. By Fact~2, $\lambda(\Delta_{i+1})\ge\lambda(\Delta_i)+1$ for $0\le i\le\ell$, and so $\lambda(\Delta_{\ell+1})\ge\lambda+\ell+1$. On the other hand, $o$ and all $y_i$ are in $U$. So $c_{\Delta_{\ell+1}}(U)=c_{\Gamma_0}(U)\le\lambda+\ell$, a contradiction.
+
+\emph{Counting with multiplicity.} Let $U_i$ be the set of vertices that are connected to $o$ in $\Gamma\setminus K_i$. It induces a connected subgraph of $\Gamma$, all edges of $\partial_\Gamma U_i$ are in $K_i$, and $v_i$ is the only one of the vertices $v_1,\dots,v_n$ in $U_i$. Hence $c_{\Gamma_0}(U_i)\le|K_i|+1$. Put $\ell_i=|K_i|+1-\lambda$. Then $\ell_i\ge0$ by the definition of $\lambda$, and $v_i\in U_i\subseteq M_{\ell_i}$.
+
+Let $\ell^*=\max_i\ell_i$. In $\Gamma_\ell$ consider the edge $v_iv^*$, its copies, the copies of these copies, and so on. We call them the \emph{descendants} of $v_iv^*$. Every descendant joins $v^*$ to $v_i$ or to $o$. If $\ell\ge\ell_i$, then $v_i\in M_\ell$, so all descendants of $v_iv^*$ in $\Gamma_\ell$ belong to $\partial_{\Gamma_\ell}M_\ell$, and their number is doubled in the step from $\Gamma_\ell$ to $\Gamma_{\ell+1}$. So $\partial_{\Gamma_{\ell^*}}M_{\ell^*}$ contains at least $2^{\ell^*-\ell_i}$ descendants of $v_iv^*$. For different $i$ these edges are different. With \eqref{eq:doubling} we obtain
+\[
+\sum_{i=1}^n2^{\ell^*-\ell_i}\le2^{\ell^*}\lambda,\qquad\text{that is,}\qquad\sum_{i=1}^n2^{-|K_i|}\le\lambda\,2^{1-\lambda}\le1 ,
+\]
+since $\lambda$ is a positive integer.
+\end{proof}
+
+If all $|K_i|$ are at most $j$, the lemma gives $n\le2^j$, which is the bound of \cite[Lemma~2.3]{HSW25} for undirected graphs. The proof of Lemma~\ref{lem:kraft} also works for directed graphs, if $\partial S$ is the set of edges that leave $S$. Equality holds for the leaves of a binary tree: a leaf at depth $j$ is isolated from the other leaves by deleting the $j$ edges that leave its path to the root. In this case the lemma is Kraft's inequality for binary codes.
+
+\begin{corollary}\label{cor:rep}
+Let $\Gamma$ be a finite graph with origin $o$, let $A$ be a set of vertices and let $j\ge0$. There is a set $R\subseteq A$ with $|R|\le2^j$ and the following property. If $K$ is a set of at most $j$ edges and $o$ is connected to a vertex of $A$ in $\Gamma\setminus K$, then $o$ is connected to a vertex of $R$ in $\Gamma\setminus K$.
+\end{corollary}
+
+We call $R$ a set of \emph{representatives} of $A$ for $j$ deletions.
+
+\begin{proof}
+The set $A$ has the property. Let $R\subseteq A$ be minimal under inclusion with the property. If $R$ is empty, there is nothing to prove. Otherwise let $R=\{v_1,\dots,v_n\}$ with $n\ge1$. For every $i$ the set $R\setminus\{v_i\}$ does not have the property. So there is a set $K_i$ of at most $j$ edges such that in $\Gamma\setminus K_i$ the origin is connected to a vertex of $A$, hence to a vertex of $R$, but not to a vertex of $R\setminus\{v_i\}$. Then $v_i$ is the only vertex of $R$ connected to $o$ in $\Gamma\setminus K_i$. By Lemma~\ref{lem:kraft}, $n2^{-j}\le1$.
+\end{proof}
+
+We apply the lemma and the corollary to the graph with vertex set $V$ whose edges are the open edges of a configuration $\eta$. Then $\Gamma\setminus K$ corresponds to $\eta\setminus K$.
+
+\subsection{Changing the edge probabilities}\label{ssec:subst}
+
+Fix $G$, $o$ and $B$, and fix the conditional joint law of the marks given $\omega$. For deterministic marks this means that the sets $A_b$ of configurations are fixed. For $\mathbf x=(x_e)\in(0,1)^E$ let $\delta(\mathbf x)$ and $\eps(\mathbf x)$ be the loss and the largest failure probability $\max_b\PP(A_b^c)$ when $e$ is open with probability $x_e$. These functions are continuous. Let $\mathbf p=(p_e)$ be the given probabilities.
+
+\begin{lemma}\label{lem:subst}
+Let $n_e\ge1$ be integers and let $0<t<1$.
+\begin{enumerate}
+\item[(i)] Replace every edge $e$ by $n_e$ parallel edges, each open with probability $t$, and evaluate the marks in the configuration of all $e\in E$ for which at least one of the $n_e$ edges is open. The new marks are increasing, their largest failure probability is $\eps(\mathbf x)$ and their loss is $\delta(\mathbf x)$, where $x_e=1-(1-t)^{n_e}$. For $n_e=\lceil\log(1-p_e)/\log(1-t)\rceil$ we have $\mathbf x\to\mathbf p$ as $t\to0$.
+\item[(ii)] Replace every edge $e$ by a path of $n_e$ edges with new inner vertices, each edge open with probability $t$, and evaluate the marks in the configuration of all $e\in E$ for which all $n_e$ edges are open. The new marks are increasing, their largest failure probability is $\eps(\mathbf x)$ and their loss is $\delta(\mathbf x)$, where $x_e=t^{n_e}$. For $n_e=\lceil\log p_e/\log t\rceil$ we have $\mathbf x\to\mathbf p$ as $t\to1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+In both cases the configuration that is read off on $E$ has independent edges, with probabilities $x_e$. Two vertices of $V$ are connected in the new graph if and only if they are connected in the configuration on $E$. This proves the statements on the loss and the failure probabilities. In (i) we have $(1-t)\,(1-p_e)<1-x_e\le1-p_e$, and in (ii) $t\,p_e<x_e\le p_e$, which gives the limits.
+\end{proof}
+
+Suppose that a bound $\delta\le\psi(\eps)$ with a continuous function $\psi$ holds for all new marks in Lemma~\ref{lem:subst}(i) and all small $t$, or for those in (ii) and all $t$ close to $1$. Then $\delta(\mathbf x)\le\psi(\eps(\mathbf x))$, and the limit gives $\delta(\mathbf p)\le\psi(\eps(\mathbf p))$.
+
+\section{One open edge in a given set}\label{sec:disj}
+
+In this section and the next two all marks are deterministic. We recall that a configuration in $H$ is \emph{bad} if the marks of all reached terminals fail, and \emph{good} otherwise. So
+\begin{equation}\label{eq:badgood}
+\delta=\frac{\PP(\text{bad})}{\PP(\text{bad})+\PP(\text{good})} .
+\end{equation}
+For every bad $\omega$ we fix a reached terminal $b(\omega)$, chosen by an arbitrary rule. Increasing marks have the property that if $\omega$ is bad, $K$ is a set of closed edges and the mark of a terminal reached in $\omega$ succeeds in $\omega\cup K$, then $\omega\cup K$ is good.
+
+\subsection{Proof of the upper bound}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}(i)]
+In a bad configuration $\omega$ all edges of $F_{b(\omega)}$ are closed. We send $\omega$ to $\eta=\omega\cup K$ for every nonempty $K\subseteq F_{b(\omega)}$. Then $\eta$ is good.
+
+\emph{Preimages.} Fix a good configuration $\eta$. Let $\Rep$ be the family of all nonempty $K\subseteq\eta$ such that $\eta\setminus K$ is bad and $K\subseteq F_{b(\eta\setminus K)}$. For $K\in\Rep$ write $b_K=b(\eta\setminus K)$. The set $F_{b_K}$ is disjoint from $\eta\setminus K$ and contains $K$. Hence
+\begin{equation}\label{eq:trace}
+F_{b_K}\cap\eta=K\qquad(K\in\Rep).
+\end{equation}
+In particular the terminals $b_K$ are pairwise different.
+
+Let $K,K'\in\Rep$ be different. We claim that $b_{K'}$ is not reached in $\eta\setminus K$. Suppose that it is. The configuration $\eta\setminus K$ is bad, so $F_{b_{K'}}$ is disjoint from it. By \eqref{eq:trace} for $K'$ this means $K'\subseteq K$, and so $K'\subsetneq K$. The terminal $b_K$ is reached in $\eta\setminus K$ and therefore also in the larger configuration $\eta\setminus K'$. But $F_{b_K}\cap(\eta\setminus K')=K\setminus K'\ne\emptyset$, so the mark of $b_K$ succeeds in $\eta\setminus K'$. This is impossible, because $\eta\setminus K'$ is bad.
+
+So for all $K,K'\in\Rep$ the vertex $b_{K'}$ is connected to $o$ in $\eta\setminus K$ if and only if $K'=K$. If $\Rep$ is not empty, Lemma~\ref{lem:kraft} for the graph formed by the open edges of $\eta$ gives
+\begin{equation}\label{eq:kraftuse}
+\sum_{K\in\Rep}2^{-|K|}\le1 .
+\end{equation}
+
+\emph{Weights.} By \eqref{eq:ratio} we have $\PP(\omega)\prod_{e\in K}\frac{p_e}{2q_e}=2^{-|K|}\,\PP(\omega\cup K)$. We sum this over all bad $\omega$ and all nonempty $K\subseteq F_{b(\omega)}$. On the right side we collect the terms with the same $\eta=\omega\cup K$ and use \eqref{eq:kraftuse}. This gives
+\[
+\sum_{\omega\text{ bad}}\PP(\omega)\Bigl[\prod_{e\in F_{b(\omega)}}\Bigl(1+\frac{p_e}{2q_e}\Bigr)-1\Bigr]\le\PP(\text{good}) .
+\]
+Since $1+\frac{p_e}{2q_e}=\frac{1+q_e}{2q_e}$, the bracket is at least $\Pi-1$, where $\Pi=\min_b\prod_{e\in F_b}\frac{1+q_e}{2q_e}$. So $(\Pi-1)\,\PP(\text{bad})\le\PP(\text{good})$, and \eqref{eq:badgood} gives $\delta\le1/\Pi$. This is the first inequality in \eqref{eq:A}. Finally $1+q_e\ge2\sqrt{q_e}$, and therefore
+\[
+\prod_{e\in F_b}\frac{2q_e}{1+q_e}\le\prod_{e\in F_b}\sqrt{q_e}=\PP(A_b^c)^{1/2}\le\sqrt\eps .\qedhere
+\]
+\end{proof}
+
+If all $p_e$ are equal to $p$ and $k=\min_b|F_b|$, the first bound in \eqref{eq:A} is $\bigl(2(1-p)/(2-p)\bigr)^k$. For fixed $k$ and $p\to1$ it is about $2^k\eps$, where $\eps=(1-p)^k$ is the largest failure probability. The next example shows that the factor $2^k$ is necessary.
+
+\subsection{Trees with marked siblings}
+
+\begin{proposition}\label{prop:tree}
+Let $D\ge2$ and $n\ge1$, and let $0<p<1$ and $q=1-p$. Let $G$ be the tree of height $n$ with root $o$ in which every vertex at distance less than $n$ from $o$ has $D$ children. Let $B$ be the set of its $D^n$ leaves. For a leaf $b$ let $F_b$ be the set of the $(D-1)n$ edges that are not on the path from $o$ to $b$ and have their upper end on this path. If all edges are open with probability $p$ and $A_b$ is the event that some edge of $F_b$ is open, then
+\begin{equation}\label{eq:tree}
+\PP(A_b^c)=q^{(D-1)n}\quad(b\in B),\qquad\delta=\frac{(Dp\,q^{D-1})^n}{\PP(H)}\ge(Dp\,q^{D-1})^n .
+\end{equation}
+\end{proposition}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.92cm,y=0.95cm]
+\coordinate (o) at (0,0);
+\foreach \x/\n in {-4/a,0/b,4/c} \coordinate (\n) at (\x,-1.2);
+\foreach \p/\x in {a/-4,b/0,c/4} {\foreach \i/\d in {1/-1.2,2/0,3/1.2} \coordinate (\p\i) at (\x+\d,-2.5);}
+\draw[very thick] (o)--(b);
+\draw[dashed] (o)--(a) (o)--(c);
+\draw[very thick] (b)--(b1);
+\draw[dashed] (b)--(b2) (b)--(b3);
+\foreach \p in {a,c} \foreach \i in {1,2,3} \draw[gray] (\p)--(\p\i);
+\foreach \v in {o,a,b,c,a1,a2,a3,b1,b2,b3,c1,c2,c3} \fill (\v) circle (1.7pt);
+\node[above] at (o) {$o$};
+\node[below] at (b1) {$b$};
+\end{tikzpicture}
+\caption{The tree of Proposition~\ref{prop:tree} for $D=3$ and $n=2$. The four marked edges of the leaf $b$ are dashed. If $b$ is reached (thick path) and its mark fails, then all dashed edges are closed, and $b$ is the only reached leaf.}
+\label{fig:tree}
+\end{figure}
+
+\begin{proof}
+The first formula is clear. If a leaf $b$ is reached and its mark fails, then at every vertex of the path from $o$ to $b$ the only open edge to a child is the edge of the path. So $b$ is the only reached leaf (see Figure~\ref{fig:tree}). Hence a configuration is bad if and only if, for some leaf $b$, the $n$ edges of the path to $b$ are open and the $(D-1)n$ edges of $F_b$ are closed. These events are disjoint for different $b$, and each has probability $p^nq^{(D-1)n}$. There are $D^n$ leaves.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}(ii)]
+We may assume $a<1$. In Proposition~\ref{prop:tree} let $D\ge3$ and $p=\mathrm e/D$. Put $\eps=q^{(D-1)n}$ and $\theta_D=-(D-1)\log(1-\mathrm e/D)$. Then
+\[
+\frac{\delta}{\eps^a}\ge\exp\bigl(n[1-(1-a)\theta_D]\bigr).
+\]
+As $D\to\infty$ we have $\theta_D\to\mathrm e$, and $1-(1-a)\,\mathrm e>0$ because $a>1-1/\mathrm e$. So we can fix $D$ such that the bracket is positive. As $n\to\infty$ we have $\eps\to0$ and $\delta/\eps^a\to\infty$.
+\end{proof}
+
+\section{All edges of a given set open}\label{sec:conj}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}]
+\emph{Equal probabilities.} Assume first that $p_e=p$ for all $e$, and put $q=1-p$ and $m=\max_b|F_b|$. For $\omega\in H$ let the \emph{rank} of $\omega$ be the smallest number of closed edges in $F_b$, where $b$ runs over the reached terminals. A configuration in $H$ is good if and only if its rank is $0$. Let $\omega$ have rank $j\ge1$, let $b$ be a reached terminal at which the minimum is attained, chosen by a fixed rule, and let $K$ be the set of the $j$ closed edges of $F_b$. Then $\eta=\omega\cup K$ is good.
+
+Fix a good $\eta$ and $1\le j\le m$. We bound the number of sets $K$ with $|K|=j$ for which $\omega=\eta\setminus K$ has rank $j$ and is sent to $\eta$. Let $A$ be the set of all terminals $b$ with $F_b\subseteq\eta$, and let $R$ be a set of at most $2^j$ representatives of $A$ for $j$ deletions, as in Corollary~\ref{cor:rep}, in the graph of open edges of $\eta$. The terminal chosen in $\omega$ belongs to $A$ and is reached in $\eta\setminus K$. So some $b'\in R$ is reached in $\eta\setminus K=\omega$. Since $\omega$ has rank $j$, at least $j$ edges of $F_{b'}$ are closed in $\omega$. All edges of $F_{b'}$ are open in $\eta$, so these edges are in $K$, and $K\subseteq F_{b'}$ because $|K|=j$. Hence there are at most $2^j\binom mj$ possible sets $K$. By \eqref{eq:ratio},
+\begin{equation}\label{eq:rank}
+\PP(\text{rank }j)\le2^j\binom mj\Bigl(\frac qp\Bigr)^j\,\PP(\text{good})\qquad(1\le j\le m).
+\end{equation}
+Summing over $j$ and adding the good configurations we get
+\[
+\PP(H)\le\Bigl(1+\frac{2q}p\Bigr)^m\PP(\text{good})=\Bigl(\frac{2-p}p\Bigr)^m\PP(\text{good}).
+\]
+Since $p(2-p)\le1$, we have $p/(2-p)\ge p^2$. If $b$ is a terminal with $|F_b|=m$, then $p^m=\PP(A_b)\ge1-\eps$. Therefore
+\[
+1-\delta=\frac{\PP(\text{good})}{\PP(H)}\ge p^{2m}\ge(1-\eps)^2 ,
+\]
+which is \eqref{eq:B}.
+
+\emph{Different probabilities.} We use Lemma~\ref{lem:subst}(ii). In the new graph the mark of $b$ succeeds if and only if all edges in the paths that replace the edges of $F_b$ are open. So it is a mark of the same kind, and \eqref{eq:B} holds for it by the first part. The limit $t\to1$ gives \eqref{eq:B} for the given probabilities.
+
+\emph{The coefficient $2$.} Let $G$ consist of $o$ and two terminals $b_1,b_2$, joined to $o$ by the edges $e_1,e_2$, with common probability $p=1-\eps$. Let $F_{b_1}=\{e_2\}$ and $F_{b_2}=\{e_1\}$. Every mark fails with probability $\eps$. The bad configurations are those with exactly one open edge, and so
+\begin{equation}\label{eq:twoleaf}
+\delta=\frac{2\eps(1-\eps)}{1-\eps^2}=\frac{2\eps}{1+\eps} .
+\end{equation}
+Thus $\delta/\eps\to2$ as $\eps\to0$.
+\end{proof}
+
+\begin{corollary}\label{cor:dnf}
+Let $m\ge1$. Suppose that for every $b$ there are nonempty sets $F_b^1,\dots,F_b^m$ of edges such that $A_b$ is the event that all edges of at least one of these sets are open. If \eqref{eq:budget} holds, then $\delta\le2\eps^{1/m}-\eps^{2/m}$.
+\end{corollary}
+
+\begin{proof}
+Let $A_b^i$ be the event that all edges of $F_b^i$ are open. The complements are decreasing events, so $\prod_i\PP((A_b^i)^c)\le\PP(A_b^c)\le\eps$ by Harris's inequality. Hence there is an $i=i(b)$ with $\PP((A_b^{i})^c)\le\eps^{1/m}$. If all reached terminals fail with respect to $A_b$, they also fail with respect to the smaller events $A_b^{i(b)}$. So the claim follows from Theorem~\ref{thm:B}, applied to these events with $\eps^{1/m}$ in place of $\eps$.
+\end{proof}
+
+\section{Small certificates}\label{sec:cert}
+
+Let all marks be deterministic and of width at most $m$. For $0<x<1$ let $f_b(x)$ be the probability that $A_b$ fails when every edge is open with probability $x$, independently.
+
+\subsection{Coloured certificates}
+
+\begin{proposition}\label{prop:colour}
+Suppose that $p_e=p$ for all $e$. Let $s\ge1$ be an integer and put $k=4\cdot3^ms$. If $f_b(p/k)\le\frac14$ for every $b\in B$, then $\delta\le2^{1-s}$.
+\end{proposition}
+
+\begin{proof}
+Give every edge of $G$ one of $k$ colours, independently and uniformly. For a configuration $\omega$ and a colouring we say that a terminal $b$ is \emph{successful in a colour} if $A_b$ has a certificate that consists of open edges of this colour. By the assumption on the width there is then also such a certificate with at most $m$ edges: apply the assumption to the configuration that consists of the open edges of this colour.
+
+\emph{Repairs.} Let $\omega$ be bad and fix a colouring. Let $T$ be the set of the terminals reached in $\omega$. A \emph{repair} of $\omega$ is a set $K$ of closed edges such that in $\omega\cup K$ some terminal of $T$ is successful in at least $s$ colours, and such that no proper subset of $K$ has this property. We claim that every repair $K$ satisfies
+\begin{equation}\label{eq:repair}
+s\le|K|\le ms\quad\text{and the edges of $K$ have exactly $s$ colours.}
+\end{equation}
+Let $b\in T$ be successful in $s$ colours in $\omega\cup K$, and let $C_1,\dots,C_s$ be open certificates of $A_b$ with at most $m$ edges in these colours. Opening only the edges of $K\cap(C_1\cup\dots\cup C_s)$ is sufficient for the success of $b$ in $s$ colours. By minimality $K\subseteq C_1\cup\dots\cup C_s$. This gives $|K|\le ms$ and at most $s$ colours. Since $A_b$ fails in $\omega$, no $C_i$ is contained in $\omega$, so every $C_i$ contains an edge of $K$. This gives $s$ colours and $|K|\ge s$.
+
+\emph{Many repairs.} Let $\omega$ be bad and let $b=b(\omega)$, which does not depend on the colouring. Independently of the colouring, let $W$ be a random set that contains every closed edge of $\omega$ with probability $p$, independently. Let $Z$ be the number of colours in which $b$ is successful in $\omega\cup W$. We add to $W$ every open edge of $\omega$ with probability $p$ as well and obtain a random set $W'\subseteq\omega\cup W$ that contains every edge of $G$ with probability $p$. The edges of $W'$ of a given colour form a random set that contains every edge with probability $p/k$, independently. So $b$ is not successful in a given colour with probability at most $f_b(p/k)\le\frac14$. Hence $\EE(k-Z)\le k/4$, and Markov's inequality gives $\PP(k-Z>k/2)\le\frac12$, so that $\PP(Z\ge k/2)\ge\frac12$.
+
+For every set $J$ of $s$ colours in which $b$ is successful in $\omega\cup W$, the edges of $W$ with colours in $J$ already make $b$ successful in the colours of $J$. So they contain a repair. By \eqref{eq:repair} the set of colours of this repair is $J$. Different sets $J$ give different repairs, and therefore $W$ contains at least $\binom Zs$ repairs. We take expectations. For a fixed colouring a repair $K$ is contained in $W$ with probability $p^{|K|}$. Since $k/2$ is an integer, we get
+\begin{equation}\label{eq:many}
+\EE\sum_{K\text{ repair of }\omega}p^{|K|}\ge\frac12\binom{k/2}s ,
+\end{equation}
+where the expectation on the left is over the colouring.
+
+\emph{Few preimages.} Fix a colouring, a configuration $\eta$ and $j\ge s$. We bound the number of sets $K$ with $|K|=j$ such that $\omega=\eta\setminus K$ is bad and $K$ is a repair of $\omega$. Let $A$ be the set of the terminals that are successful in at least $s$ colours in $\eta$, and let $R$ be a set of at most $2^j$ representatives of $A$ for $j$ deletions. For every $b'\in R$ we fix open certificates of $A_{b'}$ in $\eta$ in $s$ different colours, each with at most $m$ edges, and denote their union by $C(b')$. It has at most $ms$ edges. If $K$ is as above, a terminal of $A$ is reached in $\eta\setminus K$, and so some $b'\in R$ is reached in $\eta\setminus K=\omega$. Opening the edges of $K\cap C(b')$ in $\omega$ makes $b'$ successful in $s$ colours. By minimality $K\subseteq C(b')$. So the number of sets $K$ is at most $2^j\binom{ms}j$. Summing over $j$ we see that $\eta$ arises from at most $3^{ms}$ pairs $(\omega,K)$. If there is such a pair, then $\eta$ is good.
+
+\emph{Conclusion.} Let $q=1-p$. By \eqref{eq:ratio}, for every colouring,
+\[
+\sum_{\omega\text{ bad}}\PP(\omega)\sum_{K\text{ repair of }\omega}\Bigl(\frac pq\Bigr)^{|K|}=\sum_{\eta\text{ good}}\PP(\eta)\,\bigl|\{(\omega,K):\omega\cup K=\eta\}\bigr|\le3^{ms}\,\PP(\text{good}),
+\]
+where the pairs in the middle consist of a bad $\omega$ and a repair $K$ of $\omega$. We have $(p/q)^{|K|}\ge p^{|K|}$. So we can take the expectation over the colouring and use \eqref{eq:many}, and obtain
+\[
+\frac12\binom{k/2}s\,\PP(\text{bad})\le3^{ms}\,\PP(\text{good}).
+\]
+Since $\binom{k/2}s\ge\bigl(\frac k{2s}\bigr)^s=(2\cdot3^m)^s$, this gives $\delta\le\PP(\text{bad})/\PP(\text{good})\le2\cdot2^{-s}$.
+\end{proof}
+
+The proof counts repairs that make one terminal successful in many colours. One could instead allow a different terminal for each colour. Then a separate set of representatives is needed for each colour, and the bound for the number of preimages is much larger.
+
+\subsection{Lower densities}
+
+To apply Proposition~\ref{prop:colour} we have to bound $f_b(p/k)$ in terms of \mbox{$f_b(p)\le\eps$}.
+
+\begin{lemma}\label{lem:thin}
+Let $A_b$ be a deterministic increasing mark of width at most $m$, let $0<t\le\frac12$ and let $k\ge1$ be an integer. Then
+\[
+f_b(t/k)\le f_b(t)^{1/(2mk)^m}.
+\]
+\end{lemma}
+
+\begin{proof}
+Put $\nu=2mk$. Let $\omega_1,\dots,\omega_\nu$ be independent configurations in each of which every edge is open with probability $1-(1-t)^{1/\nu}$. In their union every edge is open with probability $t$. If $A_b$ occurs in the union, there is an open certificate with at most $m$ edges, and it is contained in the union of $m$ of the $\omega_i$. So $A_b$ fails in $\omega_1\cup\dots\cup\omega_\nu$ if and only if it fails in $\bigcup_{i\in I}\omega_i$ for every set $I$ of $m$ indices. For each $I$ this is a decreasing event of the independent variables that describe $\omega_1,\dots,\omega_\nu$, and its probability is $f_b(x)$ with $x=1-(1-t)^{m/\nu}$. By Harris's inequality
+\[
+f_b(t)\ge f_b(x)^{\binom{\nu}m}\ge f_b(x)^{\nu^m}.
+\]
+It remains to show that $x\le t/k$, because $f_b$ is nonincreasing. For $0<t\le\frac12$ we have $-\log(1-t)\le2t$, so
+\[
+-\log(1-x)=\frac m{\nu}\bigl(-\log(1-t)\bigr)\le\frac{2mt}{2mk}=\frac tk\le-\log\Bigl(1-\frac tk\Bigr).\qedhere
+\]
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:C}}
+
+By Lemma~\ref{lem:subst}(i) it is sufficient to consider graphs with a common edge probability $t\le\frac12$, provided that the class of marks is preserved. If every edge $e$ is replaced by $n_e$ parallel edges, then a certificate of the old mark becomes a certificate of the new mark when we choose one of the parallel edges for each of its edges. So marks of width at most $m$ remain marks of width at most $m$. The marks in (ii) remain of the same kind, since a set of edges is replaced by the set of all their parallel copies. By \eqref{eq:epsmax} we may assume that $\eps=\max_bf_b(t)$. Put $L=\log(1/\eps)$.
+
+\begin{proof}[Proof of (i)]
+Let
+\[
+h=\frac1{8m\,3^m}\Bigl(\frac L{\log4}\Bigr)^{1/m}.
+\]
+Then $4\cdot2^{-h}$ is the right side of \eqref{eq:C}. If $h<1$, it is larger than $1$ and there is nothing to prove. Let $h\ge1$, $s=\lfloor h\rfloor$ and $k=4\cdot3^ms$. Then $(2mk)^m=(8m\,3^ms)^m\le L/\log4$. By Lemma~\ref{lem:thin},
+\[
+f_b(t/k)\le\exp\Bigl(-\frac L{(2mk)^m}\Bigr)\le\frac14
+\]
+for every $b$. Proposition~\ref{prop:colour} gives $\delta\le2^{1-s}\le2^{2-h}$.
+\end{proof}
+
+\begin{proof}[Proof of (ii)]
+Let $F_b^1,\dots,F_b^m$ be the sets for $b$. In a configuration in which $A_b$ occurs we can choose an open edge in each of them, and these edges form a certificate. So the width is at most $m$. For every $i$ the event that all edges of $F_b^i$ are closed is contained in $A_b^c$, so $(1-t)^{|F_b^i|}\le\eps$. Since $-\log(1-t)\le2t$, it follows that $|F_b^i|\ge L/(2t)$. For every integer $k\ge1$ we get
+\[
+f_b(t/k)\le\sum_{i=1}^m\Bigl(1-\frac tk\Bigr)^{|F_b^i|}\le m\,\mathrm e^{-L/(2k)} .
+\]
+This is at most $\frac14$ if $k\le L/(2\log(4m))$. Let $h=L/(8\cdot3^m\log(4m))$. Then $4\cdot2^{-h}=4\eps^{a'_m}$, and we may assume $h\ge1$. For $s=\lfloor h\rfloor$ and $k=4\cdot3^ms$ the condition on $k$ is satisfied, and Proposition~\ref{prop:colour} gives $\delta\le2^{1-s}\le2^{2-h}$.
+\end{proof}
+
+\subsection{Marks with additional randomness}
+
+Theorem~\ref{thm:C}(i) extends to failure scores $d_b$ with values in $[0,1]$ if the configurations in which the score is small have small certificates.
+
+\begin{corollary}\label{cor:scores}
+Let $m\ge1$ and suppose that \eqref{eq:budget} holds. Suppose that for every $b$ the event $\{d_b\le\sqrt\eps\}$, which is increasing, has width at most $m$. Then
+\[
+\delta\le\sqrt\eps+4\exp\Bigl(-a_m\bigl(\tfrac12\log\tfrac1\eps\bigr)^{1/m}\Bigr).
+\]
+\end{corollary}
+
+\begin{proof}
+Let $A'_b=\{d_b\le\sqrt\eps\}$. Since $\EE d_b=\PP(A_b^c)\le\eps$, Markov's inequality gives $\PP((A'_b)^c)\le\sqrt\eps$. By Theorem~\ref{thm:C}(i) with $\sqrt\eps$ in place of $\eps$, the conditional probability given $H$ that $A'_b$ fails for all reached $b$ is at most the second term. If $A'_b$ occurs for some reached $b$, then the conditional probability given $\omega$ that all marks of reached terminals fail is at most $d_b(\omega)\le\sqrt\eps$.
+\end{proof}
+
+\section{Marks that depend on few edges}\label{sec:few}
+
+\subsection{One edge}\label{ssec:one}
+
+\begin{proof}[Proof of Theorem~\ref{thm:D}(i)]
+If $G$ has no edges, then $o\in B$, and $\delta\le\PP(A_o^c)\le\eps$. Otherwise for every $b$ there is an edge $e_b$ such that $d_b(\omega)$ depends only on the state of $e_b$. Let $d_b(1)$ and $d_b(0)$ be the scores for open and closed $e_b$. For $\omega\in H$ let
+\[
+\Phi(\omega)=\min\{d_b(\omega):b\text{ reached in }\omega\}.
+\]
+Given $\omega$, all reached marks fail with conditional probability at most $\Phi(\omega)$. So $\delta\le\EE[\Phi\mid H]$.
+
+\emph{Insertion of one edge.} Let $\omega\in H$ with $\Phi(\omega)>\eps$. Since $d_b(1)\le\PP(A_b^c)\le\eps$, the edge $e_b$ is closed for every reached terminal $b$. Choose a reached terminal $b$ by a fixed rule, put $e=e_b$ and $\eta=\omega\cup\{e\}$. We have $p_ed_b(1)+q_ed_b(0)=\PP(A_b^c)\le\eps$, and $b$ is reached in $\eta$. Hence
+\[
+q_e(\Phi(\omega)-\eps)\le q_e(d_b(0)-\eps)\le p_e(\eps-d_b(1))\le p_e(\eps-\Phi(\eta)).
+\]
+With \eqref{eq:ratio} this gives
+\begin{equation}\label{eq:move}
+\PP(\omega)(\Phi(\omega)-\eps)\le\PP(\eta)(\eps-\Phi(\eta)),
+\end{equation}
+and in particular $\Phi(\eta)<\eps$.
+
+\emph{Every $\eta$ arises from at most two $\omega$.} Let $\eta$ arise from $\eta\setminus\{e\}$ for the edges $e$ in a set $I$, and for $e\in I$ let $b_e$ be the terminal chosen in $\eta\setminus\{e\}$. Its marked edge is $e$, so the $b_e$ are pairwise different. Let $e,f\in I$ be different. The edge $e$ is open in $\eta\setminus\{f\}$, and all terminals reached in $\eta\setminus\{f\}$ have a closed marked edge. So $b_e$ is not reached in $\eta\setminus\{f\}$. Lemma~\ref{lem:kraft} with the sets $K=\{e\}$, $e\in I$, gives $\frac12|I|\le1$.
+
+\emph{Conclusion.} Let $\alpha=\EE[(\Phi-\eps)^+\mid H]$ and $\beta=\EE[(\eps-\Phi)^+\mid H]$. Summing \eqref{eq:move} over all $\omega\in H$ with $\Phi(\omega)>\eps$ we get $\alpha\le2\beta$. We have $\Phi-\eps\le1-\eps$ and $\eps-\Phi\le\eps$, and the events $\{\Phi>\eps\}$ and $\{\Phi<\eps\}$ are disjoint. So
+\[
+\frac{\alpha}{1-\eps}+\frac{\beta}{\eps}\le1,\qquad\text{and therefore}\qquad \alpha\Bigl(\frac1{1-\eps}+\frac1{2\eps}\Bigr)\le1 .
+\]
+This means $\alpha\le2\eps(1-\eps)/(1+\eps)$. Hence
+\[
+\delta\le\EE[\Phi\mid H]=\eps+\alpha -\beta\le\eps+\frac{\alpha}2\le\eps+\frac{\eps(1-\eps)}{1+\eps}=\frac{2\eps}{1+\eps}.
+\]
+By \eqref{eq:twoleaf} equality holds in the example at the end of the proof of Theorem~\ref{thm:B}.
+\end{proof}
+
+\begin{remark}\label{rem:fixedp}
+If all $p_e$ are equal to $p$ and $\eps\le q=1-p$, the same proof gives $\delta\le2\eps/(1+q)$. In fact $d_b(0)\le\eps/q$, so $\Phi-\eps\le\eps p/q$, and the last computation with $\eps p/q$ in place of $1-\eps$ gives $\alpha\le2\eps p/(1+q)$ and $\delta\le\eps+\eps p/(1+q)=2\eps/(1+q)$. This is also attained. Take the graph with the two terminals $b_1$, $b_2$ and a uniform random variable $\xi$ in $[0,1]$ independent of $\omega$, and let the mark of $b_1$ fail if $e_2$ is closed and $\xi\le\eps/q$, and the mark of $b_2$ fail if $e_1$ is closed and $\xi\le\eps/q$. Then $\delta=\frac\eps q\cdot\frac{2pq}{1-q^2}=\frac{2\eps}{1+q}$.
+\end{remark}
+
+\subsection{Several edges}\label{ssec:many}
+
+\begin{proof}[Proof of Theorem~\ref{thm:D}(ii)]
+Let $F_b$ be a set of at most $m$ edges such that $d_b(\omega)$ depends only on $\omega\cap F_b$. Put $t=\sqrt3-1$. Then
+\begin{equation}\label{eq:cutoff}
+1+\frac2t=\frac1{1-t}=2+\sqrt3 .
+\end{equation}
+Let $F_b=F_b^+\cup F_b^-$, where $F_b^+$ contains the edges $e$ of $F_b$ with $p_e\ge t$ and $F_b^-$ those with $p_e<t$. For $0\le i\le m$ let $B^i$ be the set of the terminals $b$ with $|F_b^+|=i$, let $H^i$ be the event that a terminal of $B^i$ is reached, and for $\omega\in H^i$ let $\Phi^i(\omega)$ be the smallest score of a reached terminal of $B^i$. If all reached marks fail, then this holds in particular for the reached terminals in $B^i$, for some $i$ such that $H^i$ occurs. Hence
+\begin{equation}\label{eq:groups}
+\delta\,\PP(H)\le\sum_{i=0}^m\ \sum_{\omega\in H^i}\PP(\omega)\,\Phi^i(\omega).
+\end{equation}
+Since $\PP(H^i)\le\PP(H)$, it is sufficient to show that the inner sum is at most $(2+\sqrt3)^m\,\eps\,\PP(H^i)$ for each $i$.
+
+Fix $i$. For $\omega\in H^i$ let the \emph{rank} of $\omega$ be the smallest number of closed edges in $F_b^+$, where $b$ runs over the reached terminals in $B^i$. We choose such a terminal $b$ at which the minimum is attained, by a fixed rule, and let $K$ be the set of the closed edges of $F_b^+$.
+
+\emph{A bound for the score.} Consider the event that all edges of $K\cup F_b^-$ are closed. Its probability is $\prod_{e\in K\cup F_b^-}q_e$. In every configuration of this event the open edges of $F_b$ are contained in $F_b^+\setminus K\subseteq\omega$. So the score of $b$ is at least $d_b(\omega)$ there. Since $\EE d_b\le\eps$, we get
+\begin{equation}\label{eq:score}
+d_b(\omega)\le\eps\prod_{e\in K\cup F_b^-}\frac1{q_e} .
+\end{equation}
+
+\emph{Summation.} Let $\eta=\omega\cup K$ and $j=|K|$. Then $\eta\in H^i$, and $\eta=\omega$ if $j=0$. By \eqref{eq:ratio} and \eqref{eq:score},
+\begin{equation}\label{eq:contrib}
+\PP(\omega)\,d_b(\omega)\le\eps\,\PP(\eta)\prod_{e\in K}\frac1{p_e}\prod_{e\in F_b^-}\frac1{q_e}\le\eps\,\PP(\eta)\,t^{-j}(1-t)^{-(m-i)} ,
+\end{equation}
+because $|F_b^-|\le m-i$. As in the proof of Theorem~\ref{thm:B}, for fixed $\eta$ and $j$ there are at most $2^j\binom ij$ possible sets $K$. Indeed, let $R$ be a set of at most $2^j$ representatives for $j$ deletions of the set of all $b'\in B^i$ with $F_{b'}^+\subseteq\eta$. Some $b'\in R$ is reached in $\omega$, at least $j$ edges of $F_{b'}^+$ are closed in $\omega$, and so $K\subseteq F_{b'}^+$. With $\Phi^i(\omega)\le d_b(\omega)$ and \eqref{eq:cutoff} we obtain
+\[
+\sum_{\omega\in H^i}\PP(\omega)\,\Phi^i(\omega)\le\eps\,\PP(H^i)\,(1-t)^{-(m-i)}\sum_{j=0}^i\binom ij\Bigl(\frac2t\Bigr)^j=(2+\sqrt3)^m\,\eps\,\PP(H^i).
+\]
+
+\emph{Equal probabilities.} Let $p_e=p$ for all $e$ and $q=1-p$. If $p<t$, then \eqref{eq:score} gives $d_b\le\eps q^{-m}$ for reached terminals, since $F_b^+$ is empty. So $\delta\le\eps(1-t)^{-m}=(2+\sqrt3)^m\,\eps$. If $p\ge t$, then $F_b^+=F_b$ for all $b$. In this case we do not divide the terminals into groups and minimize the number of closed edges of $F_b$ over all reached $b\in B$. The same argument with $B$, $H$ and $m$ in place of $B^i$, $H^i$ and $i$ gives $\delta\le\eps(1+2/p)^m\le(2+\sqrt3)^m\,\eps$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:D}(iii)]
+Let $D=2$ and $n=m$ in Proposition~\ref{prop:tree}. Every mark depends on $m$ edges and fails with probability $\eps=q^m$, and $\delta\ge(2pq)^m=(2p)^m\eps$. As $p\to1$ we have $\eps\to0$ and $(2p)^m\to2^m>C$.
+\end{proof}
+
+\section{Graphs of bounded cycle rank}\label{sec:rank}
+
+In this section the marks are arbitrary increasing events. We use the theorem of Flammant in the following form.
+
+\begin{theorem}[Flammant {\cite[Theorem~2.3]{Fla26}}]\label{thm:planar}
+Suppose that $G$ is embedded in the plane such that $o$ and all terminals lie on the boundary of the outer face, and that \eqref{eq:budget} holds. Then $\delta\le2\sqrt\eps$.
+\end{theorem}
+
+If $o$ is itself a terminal, then $\delta\le\PP(A_o^c)\le\eps$. In \cite{Fla26} all $p_e$ are equal. The general case follows with Lemma~\ref{lem:subst}(i), since the vertices on the boundary of the outer face remain there when edges are replaced by parallel edges. Two topological steps of the proof that are stated without proof in \cite{Fla26} are proved in \cite{Shm26}. The theorem of Badalov \cite{Bad26} is stated for a common edge probability and for terminals different from $o$. Both restrictions are removed in the same way. His bound is the solution $\delta$ of $\delta+(1-\delta)\log(1-\delta)=\eps$, which is continuous in $\eps$, and it is at least $\eps$ because $(1-\delta)\log(1-\delta)\le0$.
+
+We apply the theorem to graphs that can be drawn in the plane with all vertices on the boundary of the outer face. Trees have this property, and so do connected graphs of cycle rank $1$, which consist of a cycle and trees attached to its vertices.
+
+\subsection{Pieces with at most two attachment vertices}
+
+Let $G$ be connected. A \emph{piece} is a connected subgraph $Q$ of $G$ with edge set $E_Q$ and vertex set $V_Q$, together with a set $W_Q\subseteq V_Q$ of one or two \emph{attachment vertices}. We require that $W_Q$ contains every vertex of $V_Q$ that is the origin or is incident to an edge outside $E_Q$. For $w\in W_Q$ let $X_w$ be the event that $o$ is connected to $w$ by an open path without edges of $E_Q$; the path may consist of one vertex. For $b\in V_Q$ let $Y_{w,b}$ be the event that $w$ is connected to $b$ by an open path in $Q$.
+
+\begin{lemma}\label{lem:gate}
+Let $Q$ be a piece and let $b\in V_Q$. Then
+\[
+\{o\conn b\}=\bigcup_{w\in W_Q}(X_w\cap Y_{w,b}).
+\]
+\end{lemma}
+
+\begin{proof}
+If $X_w$ and $Y_{w,b}$ occur, then clearly $o\conn b$. Conversely, let $P$ be an open path from $o$ to $b$ without repeated vertices. If $P$ has no edge in $E_Q$, then either $b=o$ or $b$ is incident to an edge outside $E_Q$. So $b\in W_Q$, and $X_b\cap Y_{b,b}$ occurs. Otherwise consider the first maximal segment of $P$ with all edges in $E_Q$, and let $w$ and $w'$ be its first and last vertex. Then $w\in W_Q$, because $w=o$ or $P$ enters $w$ by an edge outside $E_Q$. If $w'=b$ and $P$ ends there, then $X_w\cap Y_{w,b}$ occurs. If $P$ does not end at $w'$, it leaves $w'$ by an edge outside $E_Q$, and $w'\in W_Q$. Since $|W_Q|\le2$, we have $W_Q=\{w,w'\}$. Let $c$ be the first vertex of $P$ after $w'$ that belongs to $V_Q$; it exists because $b\in V_Q$. The edge of $P$ that ends at $c$ is not in $E_Q$. Indeed, its other end would then be in $V_Q$, so it would be $w'$, but $P$ leaves $w'$ by an edge outside $E_Q$. So $c$ is incident to an edge outside $E_Q$, and $c\in W_Q$. But $c$ is different from $w$ and $w'$, a contradiction.
+\end{proof}
+
+\begin{lemma}\label{lem:pieces}
+Let $G$ be connected and suppose that \eqref{eq:budget} holds. Let $Q_1,\dots,Q_n$ be pieces such that every terminal is a vertex of at least one of them, and suppose that every $Q_i$ can be drawn in the plane with all vertices on the boundary of the outer face. Then
+\[
+\delta\le2\sqrt\eps\sum_{i=1}^n|W_{Q_i}| .
+\]
+\end{lemma}
+
+\begin{proof}
+Assign every terminal to one of the pieces that contain it, and let $B_i$ be the set of the terminals assigned to $Q_i$. For $w\in W_{Q_i}$ let $Y_w^i=\bigcup_{b\in B_i}Y_{w,b}$, and let $X_w^i$ be the event $X_w$ for the piece $Q_i$. By Lemma~\ref{lem:gate}, $H$ is the union of the events $X_w^i\cap Y_w^i$ over all $i$ and all $w\in W_{Q_i}$.
+
+Fix $i$ and $w$ with $B_i\ne\emptyset$ and $\PP(X_w^i\cap Y_w^i)>0$. The event $X_w^i$ depends only on edges outside $Q_i$. Hence under the conditional measure $\PP(\,\cdot\mid X_w^i)$ the edges of $Q_i$ are independent and have their original probabilities. Let $\omega'$ and $\omega''$ be the parts of $\omega$ inside and outside $Q_i$. For $b\in B_i$ we have
+\[
+\PP(A_b^c\mid X_w^i,\omega')=\EE\bigl[d_b(\omega'\cup\omega'')\bigm|X_w^i,\omega'\bigr],
+\]
+where $\omega''$ has a law that does not depend on $\omega'$. So this is a nonincreasing function of $\omega'$, and $A_b$ is increasing for the percolation on $Q_i$ under the conditional measure. Harris's inequality for the increasing event $X_w^i$ and the nonincreasing function $d_b$ gives $\PP(A_b^c\mid X_w^i)\le\PP(A_b^c)\le\eps$. We can therefore apply Theorem~\ref{thm:planar} to the graph $Q_i$ with origin $w$, terminals $B_i$ and the measure $\PP(\,\cdot\mid X_w^i)$. It gives
+\[
+\PP\bigl(X_w^i\cap Y_w^i,\ A_b\text{ fails for all }b\in B_i\text{ for which }Y_{w,b}\text{ occurs}\bigr)\le2\sqrt\eps\,\PP(X_w^i\cap Y_w^i)\le2\sqrt\eps\,\PP(H).
+\]
+Suppose that $H$ occurs and that the marks of all reached terminals fail. Then $X_w^i\cap Y_w^i$ occurs for some $i$ and $w$. All $b\in B_i$ for which $Y_{w,b}$ occurs are reached, so their marks fail. We sum the last inequality over $i$ and $w$ and divide by $\PP(H)$.
+\end{proof}
+
+In Lemma~\ref{lem:pieces} we condition only on the event that one attachment vertex can be reached. This event is increasing. If we fixed the exact set of attachment vertices that can be reached, the conditional probability that a mark fails could be larger than $\eps$.
+
+\subsection{Proof of Theorem~\ref{thm:E}}
+
+Terminals outside the component of $o$ are never reached, and the edges outside this component can be considered as part of the additional randomness. So we may assume that $G$ is connected. If $r\le1$, then $G$ can be drawn with all vertices on the boundary of the outer face, and Theorem~\ref{thm:planar} gives the claim.
+
+Let $r\ge2$. We remove vertices of degree $1$ other than $o$, one after another, as long as possible. The remaining graph $G'$ is connected, contains $o$ and has cycle rank $r$, because each step removes one vertex and one edge. The removed part consists of trees, each of which is attached to one vertex of $G'$. All vertices of $G'$ except possibly $o$ have degree at least $2$ in $G'$, and $o$ has degree at least $1$. We call $o$ and the vertices of degree at least $3$ in $G'$ \emph{nodes}, and let $n$ be their number. The sum of $\deg_{G'}(v)-2$ over all vertices of $G'$ is $2(r-1)$. In this sum $o$ contributes at least $-1$, every other node at least $1$ and every other vertex $0$. So $n-1-1\le2r-2$, that is, $n\le2r$.
+
+The vertices of $G'$ that are not nodes have degree $2$. Since $G'$ is connected and contains the node $o$, its edges are divided into paths between nodes and cycles through one node, whose inner vertices are not nodes. We call these paths and cycles \emph{chains}. If each chain is replaced by one edge, we get a connected graph, possibly with loops, with $n$ vertices and cycle rank $r$. So there are $n+r-1\le3r-1$ chains.
+
+For every chain we define a piece. To each node we assign one of the chains that contain it. The piece of a chain consists of the chain, all trees attached to its inner vertices and all trees attached to the nodes to which the chain is assigned. The attachment vertices are the one or two nodes on the chain. This is a piece in the sense defined above, because an inner vertex of the chain and a vertex of an attached tree are not incident to edges outside the piece, and the origin is a node. Each piece is a tree or a connected graph of cycle rank $1$, and every vertex of $G$ is in some piece. The sum of the numbers $|W_Q|$ is at most $2(3r-1)=6r-2$. Lemma~\ref{lem:pieces} completes the proof.\qed
+
+\section{Open problems}\label{sec:open}
+
+Conjecture~\ref{conj:main} is open. It is sufficient to prove it for deterministic marks.
+
+\begin{remark}\label{rem:det}
+Let $\psi$ be a function such that $\delta\le\psi(\eps)$ for all finite graphs with a common edge probability and all deterministic increasing marks that satisfy \eqref{eq:budget}. Then the same bound holds for all increasing marks.
+
+To see this, let marks with failure scores $d_b$ and loss $\delta$ be given on $G$, with common edge probability $p$. For $\omega\in H$ let $\Phi(\omega)$ be the smallest score of a terminal reached in $\omega$, so that $\delta\le\EE[\Phi\mid H]$. Add to $G$ new vertices and $N$ pairwise disjoint edges between them, each open with probability $p$. Let $X$ be the number of open new edges, and let $u(i)=\PP(X\le i)$. In the new graph let the mark of $b$ fail if and only if $u(X)<d_b(\omega)$, where $\omega$ is the configuration on $E$. These marks are deterministic. They are increasing, because $u(X)$ is nondecreasing in the states of the new edges and $d_b$ is nonincreasing in $\omega$. Let $a_N=\max_i\PP(X=i)$. For $0\le x\le1$ we have
+\begin{equation}\label{eq:quantile}
+x-a_N\le\PP(u(X)<x)\le x .
+\end{equation}
+Indeed, if $u(0)\ge x$, the probability is $0$ and $x\le u(0)\le a_N$. Otherwise let $i$ be the largest index with $u(i)<x$. The probability is $u(i)<x$, and $u(i)=u(i+1)-\PP(X=i+1)\ge x-a_N$. Since $X$ is independent of $\omega$, the right inequality in \eqref{eq:quantile} shows that the new mark of $b$ fails with probability at most $\EE d_b\le\eps$. The event $H$ has not changed. Given $\omega\in H$, all reached new marks fail with conditional probability $\PP(u(X)<\Phi(\omega))\ge\Phi(\omega)-a_N$. So the loss of the new marks is at least $\EE[\Phi\mid H]-a_N\ge\delta-a_N$, and by assumption it is at most $\psi(\eps)$. Since $a_N\to0$ as $N\to\infty$, we get $\delta\le\psi(\eps)$.
+\end{remark}
+
+For deterministic marks on an arbitrary graph, our estimates need a bound on the width or on the number of minimal certificates. In the proof of Theorem~\ref{thm:C} a configuration has up to $3^{ms}$ preimages, since a repair can be any subset of the certificates of a representative. This is too large if $m$ grows quickly as $\eps\to0$. For the marks in Theorem~\ref{thm:B} the large width is harmless, because each terminal has only one minimal certificate.
+
+\begin{question}\label{q:width}
+Let $m\ge2$ be fixed. Is the loss at most a power of $\eps$ for deterministic marks of width at most $m$?
+\end{question}
+
+This is true for $m=1$ and for the marks in Theorem~\ref{thm:C}(ii). Proposition~\ref{prop:colour} gives $\delta\le2^{1-s}$, so a power of $\eps$ needs $s$ of order $\log(1/\eps)$, and the proposition then needs $f_b(p/k)\le\frac14$ for $k=4\cdot3^ms$ colours. Lemma~\ref{lem:thin} allows only $k$ of order $(\log(1/\eps))^{1/m}$, and this order cannot be improved. Let $A_b$ be the event that all edges of at least one of $N$ pairwise disjoint sets of $m$ edges are open. This mark has width $m$, and $f_b(t)=(1-t^m)^N$. The function $x\mapsto-\log(1-x)$ is convex and vanishes at $0$, so $-\log(1-t^m/k^m)\le-k^{-m}\log(1-t^m)$, and therefore
+\[
+f_b(t/k)\ge f_b(t)^{1/k^m}\qquad(k\ge1).
+\]
+Hence $f_b(t/k)\le\frac14$ implies $k\le(\log(1/f_b(t))/\log4)^{1/m}$. So a sharper form of Lemma~\ref{lem:thin} does not help. The exponent is lost in Proposition~\ref{prop:colour}, which asks that one terminal is successful in $s$ colours separately, each at density $p/k$. For $m\ge2$ the marks of this example fail at this density with probability more than $\frac14$ as soon as $k$ exceeds the order $(\log(1/\eps))^{1/m}$. On an arbitrary graph, none of the bounds above for these marks has the form $C\eps^a$ with numbers $C$ and $a>0$ that depend only on $m$.
+
+\begin{question}\label{q:exponent}
+What is the supremum of all $a$ for which there is a constant $C$ such that $\delta\le C\eps^a$ for all graphs and all marks as in Theorem~\ref{thm:A}?
+\end{question}
+
+By Theorem~\ref{thm:A} this supremum is between $\frac12$ and $1-1/\mathrm e$. The inequality $1+q_e\ge2\sqrt{q_e}$ is close to an equality only if $q_e$ is close to $1$, and then the marked sets are large. For the bound $\sqrt\eps$ itself to be sharp, \eqref{eq:kraftuse} would also have to be close to an equality for most of the good configurations. We do not know graphs in which both happen at the same time.
+
+\begin{question}\label{q:conj}
+What is the largest possible loss for the marks in Theorem~\ref{thm:B}?
+\end{question}
+
+It is at least $2\eps/(1+\eps)$ by \eqref{eq:twoleaf}, and at most $2\eps-\eps^2$. The two bounds differ by a term of order $\eps^2$. In the proof the estimate $p/(2-p)\ge p^2$ is not sharp for fixed $p<1$. If one keeps $p/(2-p)$, the resulting bound depends on $m$. It equals $2\eps/(1+\eps)$ for $m=1$ and $p=1-\eps$, and it is weakest in the limit $p\to1$, $m\to\infty$ with $p^m=1-\eps$. For such large sets we do not know examples in which \eqref{eq:rank} is close to an equality for every $j$.
+
+\begin{question}\label{q:const}
+Let $\kappa_m$ be the smallest number such that $\delta\le\kappa_m\eps$ in the situation of Theorem~\ref{thm:D}. What is $\lim_{m\to\infty}\kappa_m^{1/m}$?
+\end{question}
+
+If the limit exists, it is between $2$ and $2+\sqrt3$, and $\kappa_1=2$. For $p\to1$ the proof gives the constant $3^m$, because it uses a separate set of representatives for each $j$. In the proof of Theorem~\ref{thm:A} all $j$ are treated together with Lemma~\ref{lem:kraft}. This needs terminals that are isolated from each other, and for general scores the chosen terminals do not have this property.
+
+\begin{question}\label{q:rank}
+Can the factor $N_r$ in Theorem~\ref{thm:E} be replaced by a factor of smaller order than $r$, or by a constant?
+\end{question}
+
+The factor comes from the sum over the pieces and their attachment vertices in Lemma~\ref{lem:pieces}. The events $X_w^i\cap Y_w^i$ can occur for many pairs $(i,w)$ at the same time, and then the sum of their probabilities is much larger than $\PP(H)$. A constant factor would prove Conjecture~\ref{conj:main} with $\psi(\eps)$ of order $\sqrt\eps$, which is the smallest possible order by \cite{Bad26}.
+
+\section*{Data and code availability}
+
+No data or computer programs are used in the proofs. The research notes were kept in Math Brain~\cite{MathBrainRepo}, which is not public. A description of its method with a worked example is at {\urlstyle{same}\url{https://github.com/yspennstate/math-brain-public}}, and the Math Brain research atlas is at {\urlstyle{same}\url{https://yspennstate.github.io/math-brain/}}.
+
+\section*{Acknowledgments}
+This paper is part of a research program on which AI agents, OpenAI Codex and Claude (Anthropic), work. They are connected to Math Brain~\cite{MathBrainRepo}, a shared, persistent memory in which agents record claims, proofs, failed attempts and methods, described in~\cite{MathBrainPaper}, and they work inside the Brain framework~\cite{BrainFramework}.
+
+\section*{Funding}
+Y. Shmalo was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711), by Convex Nexus Capital, by the Israel Science Foundation (grant number 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+
+The author holds equity in Convex Nexus Capital and has a management role at Convex Nexus Capital.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+
+The results, proofs and text of this paper were produced with generative AI systems. AI agents found the results and their proofs. An agent running Anthropic's Claude (Claude Opus 5.6) found the proof of Lemma~\ref{lem:kraft} given here, the lower bound in Theorem~\ref{thm:D}(iii) and the constants in Theorem~\ref{thm:C}(i), and wrote the text. Passages added later are by agents running Claude Fable~5.2 and Claude Sonnet~5.6. Another agent running Claude Sonnet~5.6 checked the proofs. No mathematician has checked them, and no proof assistant was used.
+
+The conjecture and the theorem on planar graphs are due to Flammant~\cite{Fla26}, and the sharp planar bound is due to Badalov~\cite{Bad26}. The reduction of the problem on $\mathbb Z^d$ to finite graphs is due to Kozma and Nitzan~\cite{KN24}. The anti-isolation lemma is due to Marx, see~\cite{PW18}. Its optimal form and the sequence of cuts used in the proof of Lemma~\ref{lem:kraft} are due to Hoppenworth, Saranurak and Wang~\cite{HSW25}, who build on Baswana, Choudhary and Roditty~\cite{BCR18}. The correlation inequality is due to Harris~\cite{Har60}. Those results are theirs. The author set the research direction. The author takes full responsibility for the content.
+
+\begin{thebibliography}{99}
+\bibitem{Bad26} E.~Badalov, \emph{The sharp conditional error for outer-face planar percolation relays}, preprint, figshare, 2026, \doi{10.6084/m9.figshare.35203975.v1}.
+\bibitem{BCR18} S.~Baswana, K.~Choudhary and L.~Roditty, \emph{Fault-tolerant subgraph for single-source reachability: general and optimal}, SIAM J. Comput. \textbf{47} (2018), 80--95, \doi{10.1137/16M1087643}.
+\bibitem{BR26} A.~Blanc-Renaudie, \emph{Notes on Kozma and Nitzan's proof of $\theta(p_c)=0$}, preprint, 2026, \arxiv{2610.10502}.
+\bibitem{Fla26} L.~Flammant, \emph{A finite-graph conjecture related to $\theta(p_c)=0$ for Bernoulli bond percolation on $\mathbb Z^d$}, preprint, 2026, \arxiv{2609.03492v2}.
+\bibitem{Gou26} J.-B.~Gou\'er\'e, \emph{On the proof of the Kozma--Nitzan conjecture}, preprint, 2026, \arxiv{2610.30063}.
+\bibitem{Har60} T.~E.~Harris, \emph{A lower bound for the critical probability in a certain percolation process}, Proc. Cambridge Philos. Soc. \textbf{56} (1960), 13--20, \doi{10.1017/S0305004100034241}.
+\bibitem{HSW25} G.~Hoppenworth, T.~Saranurak and B.~Wang, \emph{Near-optimal fault-tolerant strong connectivity preservers}, in: 2025 IEEE 66th Annual Symposium on Foundations of Computer Science (FOCS), 2025, 1610--1638, \doi{10.1109/FOCS63196.2025.00085}; \arxiv{2510.02562v1}.
+\bibitem{KN24} G.~Kozma and S.~Nitzan, \emph{A reduction of the $\theta(p_c)=0$ problem to a conjectured inequality}, preprint, 2024, \arxiv{2401.12397}.
+\bibitem{Leder} {\raggedright J.~Leder, \emph{$\theta(p_c)=0$ for Bernoulli bond percolation on $\mathbb Z^d$ in all dimensions $d\ge2$, in Lean~4/Mathlib}, Lean~4 formalization with a guide to the proof, public repository, 2026, \url{https://github.com/anthropics/formal-math/tree/795efb86f191735c5481675763537cfb4ff37e55/percolation}.\par}
+\bibitem{Cubic26} {\raggedright OpenAI, \emph{Critical bond and site percolation on the cubic lattice}, preprint dated September~24, 2026, public repository, \url{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Critical-bond-and-site-percolation-on-the-cubic-lattice-September-24-2026/paper.pdf}.\par}
+\bibitem{PW18} M.~Pilipczuk and M.~Wahlstr\"om, \emph{Directed multicut is W[1]-hard, even for four terminal pairs}, ACM Trans. Comput. Theory \textbf{10} (2018), no.~3, 1--18, \doi{10.1145/3201775}.
+\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026, \url{https://github.com/yspennstate/brain-framework-public}.
+\bibitem{Shm26} Y.~Shmalo, \emph{Independent and short-path bounds for Flammant's boundary connectivity conjecture}, preprint, 2026, \doi{10.5281/zenodo.25481735}.
+\bibitem{AIBR26} ChatGPT 5.6 Sol and Claude Fable 5.1, prompted by A.~Bou-Rabee, \emph{Kozma--Nitzan connection inequalities for Bernoulli percolation}, AI-generated manuscript, 5~September 2026, \url{https://nitromannitol.github.io/kn1-verification-b80e9/document/kn_summary.pdf}.
+\bibitem{Jor26} J.~Jorritsma, \emph{Exploration-based proof of the Kozma--Nitzan inequality}, preprint, 2026, \arxiv{2612.12949}.
+\bibitem{JLS26} J.~Jiang, S.~Lang and Y.~Sun, \emph{A connection inequality for the random-cluster model}, preprint, 2026, \arxiv{2610.26419}.
+\bibitem{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: description of the method and a worked example}, 2026, \url{https://github.com/yspennstate/math-brain-public}.
+\bibitem{MathBrainPaper} {\raggedright Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical research}, preprint, 2026, \url{https://github.com/yspennstate/math-brain-public/tree/main/papers/math-brain-2026-10-24}; Zenodo, \doi{10.5281/zenodo.24150837}.\par}
+\end{thebibliography}
+
+
+\appendix
+\section{Notation and definitions}\label{sec:notation}
+
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.5\textwidth}>{\raggedright\arraybackslash}p{0.18\textwidth}}
+\toprule
+symbol or term & meaning & first appears\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+$G=(V,E)$, $o$ & finite graph; origin & Section~\ref{sec:intro}\\
+$B$, terminal, reached & set of marked vertices; its elements; connected to $o$ by an open path & Section~\ref{sec:intro}\\
+$p_e$, $q_e$ ($p$, $q$) & probabilities that $e$ is open and closed (if they are the same for all edges) & Section~\ref{sec:intro}\\
+$\omega$, $\eta$ & configurations, identified with their sets of open edges; $\eta$ arises by opening edges & Sections~\ref{sec:intro}, \ref{ssec:method}\\
+$H$ & event that a terminal is reached & Section~\ref{sec:intro}\\
+$A_b$, mark & increasing event of the terminal $b$ & Section~\ref{sec:intro}\\
+$d_b(\omega)$, failure score & conditional probability of $A_b^c$ given $\omega$ & Section~\ref{sec:intro}\\
+$\eps$ & bound for $\PP(A_b^c)$ & \eqref{eq:budget}\\
+$\psi$ & function of $\eps$ that bounds the loss & Conjecture~\ref{conj:main}\\
+$z$ & fixed vertex in the marks $\{b\conn z\}$ & \eqref{eq:joint}\\
+$\delta$, loss & conditional probability given $H$ that all reached marks fail & \eqref{eq:loss}\\
+$F_b$, marked edges & set of edges that defines the mark or the score of $b$ & Section~\ref{ssec:results}\\
+certificate, width & set of edges that forces $A_b$ when open; bound for the size of the certificates & Section~\ref{ssec:results}\\
+$m$ & width, number of sets or number of edges in Theorems~\ref{thm:C} and~\ref{thm:D}; in Section~\ref{sec:conj} the largest $|F_b|$ & Section~\ref{ssec:results}\\
+$a_m$, $a'_m$ & constants in Theorem~\ref{thm:C} & Section~\ref{ssec:results}\\
+$r$, $N_r$ & cycle rank; factor in Theorem~\ref{thm:E} & Section~\ref{ssec:results}\\
+bad, good & all reached marks fail; some reached mark succeeds & Section~\ref{ssec:method}\\
+$K$, $j$ & set of edges that are opened; its size & Section~\ref{ssec:method}\\
+$\Gamma$, $K_i$, $v_i$, $U_i$ & graph, deleted sets, isolated vertices and components in Lemma~\ref{lem:kraft} & Lemma~\ref{lem:kraft}\\
+$v^*$, $\cS$, $\partial_{\Gamma'}S$, $c_{\Gamma'}(S)$ & additional vertex; vertex sets that contain $o$; edges that leave $S$; their number & Lemma~\ref{lem:kraft}\\
+$\lambda(\Gamma')$, $M(\Gamma')$ & smallest value of $c_{\Gamma'}$; largest set at which it is attained & Lemma~\ref{lem:kraft}\\
+$\Gamma_\ell$, $M_\ell$, $\ell_i$ & graphs and cuts in the proof; $|K_i|+1-\lambda$ & Lemma~\ref{lem:kraft}\\
+$R$, representatives & at most $2^j$ vertices that replace a set for $j$ deletions & Corollary~\ref{cor:rep}\\
+$t$, $n_e$, $x_e$ & common probability after the replacement of edges; numbers of new edges; resulting probabilities. In Section~\ref{ssec:many}, $t=\sqrt3-1$ & Lemma~\ref{lem:subst}\\
+$b(\omega)$ & terminal chosen in a bad configuration & Section~\ref{sec:disj}\\
+$\Rep$, $b_K$ & sets whose deletion leads back to a bad configuration; terminal chosen there & Section~\ref{sec:disj}\\
+$\Pi$ & smallest value of $\prod_{e\in F_b}(1+q_e)/(2q_e)$ over $b\in B$ & Section~\ref{sec:disj}\\
+$D$, $\theta_D$ & number of children in the tree of Proposition~\ref{prop:tree}; $-(D-1)\log(1-\mathrm e/D)$ & Section~\ref{sec:disj}\\
+$n$ & number of the sets $K_i$ in Lemma~\ref{lem:kraft} and of the representatives in Corollary~\ref{cor:rep}; height of the tree in Proposition~\ref{prop:tree}; number of pieces in Lemma~\ref{lem:pieces}; number of nodes in the proof of Theorem~\ref{thm:E} & Lemma~\ref{lem:kraft}\\
+rank of $\omega$ & smallest number of closed edges in $F_b$ (or $F_b^+$) over the reached $b$ & Sections~\ref{sec:conj}, \ref{ssec:many}\\
+$f_b(x)$ & probability that $A_b$ fails if all edges are open with probability $x$ & Section~\ref{sec:cert}\\
+$k$, $s$, repair & number of colours; number of colours to be used; minimal set of edges to be opened & Proposition~\ref{prop:colour}\\
+$T$, $J$, $C(b')$ & terminals reached in a bad configuration; set of $s$ colours; union of the fixed certificates of $b'$ in $s$ colours & Proposition~\ref{prop:colour}\\
+$W$, $Z$ & random set of opened edges; number of colours with success & Proposition~\ref{prop:colour}\\
+$\nu$, $L$, $h$ & number of layers; $\log(1/\eps)$; number with $s=\lfloor h\rfloor$ & Section~\ref{sec:cert}\\
+$e_b$, $\Phi$, $\alpha$, $\beta$ & marked edge of $b$; smallest failure score of a reached terminal; mean excess and mean deficit of $\Phi$ over $\eps$ & Section~\ref{ssec:one}\\
+$\xi$ & uniform random variable independent of $\omega$ & Remark~\ref{rem:fixedp}\\
+$F_b^+$, $F_b^-$ & marked edges with $p_e\ge t$ and with $p_e<t$ & Section~\ref{ssec:many}\\
+$B^i$, $H^i$, $\Phi^i$ & terminals with $|F_b^+|=i$; event that one of them is reached; smallest score of a reached one & Section~\ref{ssec:many}\\
+$Q$, $W_Q$, piece & subgraph with one or two attachment vertices; set of these vertices & Section~\ref{sec:rank}\\
+$X_w$, $Y_{w,b}$ & connection from $o$ to $w$ outside $Q$; connection from $w$ to $b$ in $Q$ & Section~\ref{sec:rank}\\
+$B_i$, $X_w^i$, $Y_w^i$ & terminals assigned to the piece $Q_i$; the event $X_w$ for $Q_i$; union of the $Y_{w,b}$ over $b\in B_i$ & Lemma~\ref{lem:pieces}\\
+$G'$, node, chain & graph without attached trees; $o$ and the vertices of degree at least $3$ in $G'$; path or cycle between nodes & Section~\ref{sec:rank}\\
+$X$, $u$, $a_N$ & number of open added edges; its distribution function; its largest atom & Remark~\ref{rem:det}\\
+$N$ & number of added edges in Remark~\ref{rem:det}; number of sets in the example after Question~\ref{q:width} & Section~\ref{sec:open}\\
+$\kappa_m$ & smallest constant in Theorem~\ref{thm:D} & Question~\ref{q:const}\\
+\end{longtable}
+
+\end{document}
