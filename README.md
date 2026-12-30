@@ -1,5 +1,7 @@
 # Marked terminals in percolation and a conjecture of Flammant
 
+Paper: [main.pdf](main.pdf)
+
 Yitzchak Shmalo
 
 Run Bernoulli percolation on a finite graph with a root o and a set B of terminals. Each terminal carries a mark, an event that fails with probability at most ε. Flammant conjectured that, given that o is connected to some terminal, the probability that every terminal reached from o has a failed mark is at most Cε for a universal constant C. The conjecture is open. This paper proves bounds for several classes of marks; edge probabilities may differ from edge to edge.
